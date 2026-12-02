@@ -11,8 +11,9 @@ import functools
 import json
 import logging
 from collections.abc import Awaitable, Callable
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Annotated, Any, ParamSpec, TypeVar
+from zoneinfo import ZoneInfo
 
 import httpx
 from mcp.server.mcpserver import Context, MCPServer
@@ -55,6 +56,8 @@ INSTRUCTIONS = """Woovi (OpenPix) Pix payments for a Brazilian business.
   adding numbers yourself.
 - PII (CPF/CNPJ, phone, e-mail) is masked in responses by default.
 - If several accounts are configured, pass `account`; list_accounts shows them."""
+
+BRT = ZoneInfo("America/Sao_Paulo")
 
 DEMO_NOTE = "DEMO MODE: data comes from an in-memory fake of the Woovi API; say so when reporting results.\n"
 
@@ -117,8 +120,13 @@ def _period(start: str | None, end: str | None) -> DateRange | None:
     return DateRange.model_validate({"start": start, "end": end})
 
 
+def today_br() -> date:
+    """'Today' for a Brazilian business: Pix runs on Brasília time, not UTC."""
+    return datetime.now(BRT).date()
+
+
 def _day_range(day: str | None) -> tuple[str, str]:
-    d = date.fromisoformat(day) if day else datetime.now(UTC).date()
+    d = date.fromisoformat(day) if day else today_br()
     return d.isoformat(), d.isoformat()
 
 
@@ -420,7 +428,7 @@ def build_server(
         account: Account = None,
         ctx: Context | None = None,
     ) -> dict[str, Any]:
-        """Business summary for a period (default: today): charges by status, revenue, conversion rate,
+        """Business summary for a period (default: today, Brasília time): charges by status, revenue, conversion rate,
         average ticket, daily breakdown, transactions in/out and current balance. Numbers are computed in
         code, so use them as-is."""
         if not start and not end:
@@ -474,7 +482,7 @@ def build_server(
         if len(expected) > 5000:
             raise ValueError("At most 5000 expected items per call; split the period.")
         period = _period(start, end) or DateRange.model_validate(
-            {"start": (datetime.now(UTC) - timedelta(days=30)).date(), "end": datetime.now(UTC).date()}
+            {"start": today_br() - timedelta(days=30), "end": today_br()}
         )
         charges = [
             c
@@ -550,7 +558,7 @@ def build_server(
     @mcp.prompt()
     def daily_summary(day: str | None = None, account: str | None = None) -> str:
         """Summary of a day's charges, transactions and balance (default: today)."""
-        d = day or datetime.now(UTC).date().isoformat()
+        d = day or today_br().isoformat()
         acc = f', account="{account}"' if account else ""
         return (
             f"Give me the daily summary for {d}.\n"
