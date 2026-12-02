@@ -47,12 +47,13 @@ def main(argv: list[str] | None = None) -> None:
 
 
 def _demo_data():
-    """Seed the fake with today's date (UTC, as the tools use) so "today" prompts have data."""
-    from datetime import UTC, datetime, timedelta
+    """Seed the fake with today's date (Brasília, as the tools use) so "today" prompts have data."""
+    from datetime import timedelta
 
     from .fake import seeded
+    from .server import today_br
 
-    today = datetime.now(UTC).date()
+    today = today_br()
     return seeded(day=today.isoformat(), previous=(today - timedelta(days=13)).isoformat())
 
 
