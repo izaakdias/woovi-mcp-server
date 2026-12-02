@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "woovi": {
+      "command": "/absolute/path/to/woovi-mcp-server/.venv/bin/woovi-mcp",
+      "env": {
+        "WOOVI_APP_ID": "your-sandbox-app-id",
+        "WOOVI_BASE_URL": "https://api.woovi-sandbox.com"
+      }
+    }
+  }
+}
