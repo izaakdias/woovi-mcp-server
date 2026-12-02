@@ -22,13 +22,13 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     if args.demo:
-        from .fake import APP_ID, seeded
+        from .fake import APP_ID
 
         settings = load_settings({"WOOVI_APP_ID": APP_ID, "WOOVI_WEBHOOK_HMAC_SECRET": "demo-secret"})
         setup_logging(settings.log_level)
         from .server import build_server
 
-        mcp, _ = build_server(settings, transport=seeded().transport(), demo=True)
+        mcp, _ = build_server(settings, transport=_demo_data().transport(), demo=True)
         print("woovi-mcp: DEMO MODE, using an in-memory fake Woovi API (no real money)", file=sys.stderr)
         _run(mcp, args)
         return
@@ -44,6 +44,16 @@ def main(argv: list[str] | None = None) -> None:
 
     mcp, _ = build_server(settings)
     _run(mcp, args)
+
+
+def _demo_data():
+    """Seed the fake with today's date (UTC, as the tools use) so "today" prompts have data."""
+    from datetime import UTC, datetime, timedelta
+
+    from .fake import seeded
+
+    today = datetime.now(UTC).date()
+    return seeded(day=today.isoformat(), previous=(today - timedelta(days=13)).isoformat())
 
 
 def _run(mcp, args: argparse.Namespace) -> None:
