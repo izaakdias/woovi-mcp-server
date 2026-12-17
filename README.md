@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/izaakdias/woovi-mcp-server/actions/workflows/ci.yml/badge.svg)
 
-An MCP (Model Context Protocol) server that lets AI assistants such as Claude work with the
+An MCP (Model Context Protocol) server that lets AI assistants work with the
 [Woovi/OpenPix](https://developers.woovi.com) Pix API: create and look up charges, manage
 customers, read transactions and balance, issue refunds, and get exact business summaries.
 
@@ -10,10 +10,10 @@ Built for the [Woovi AI Engineer challenge](https://woovibr.github.io/jobs/chall
 in Python with the official MCP SDK (`mcp` 2.x) and Pydantic.
 
 ```
-You:     Cobra R$ 25,90 da Maria Silva pelo pedido 1042 e me manda o Pix copia e cola.
-Claude:  → create_charge(value_cents=2590, correlation_id="order-1042", customer={...})
-         Pronto. Cobrança order-1042 de R$ 25,90 criada (expira amanhã às 12h):
-         00020101021226950014br.gov.bcb.pix...
+You:        Cobra R$ 25,90 da Maria Silva pelo pedido 1042 e me manda o Pix copia e cola.
+Assistant:  → create_charge(value_cents=2590, correlation_id="order-1042", customer={...})
+            Pronto. Cobrança order-1042 de R$ 25,90 criada (expira amanhã às 12h):
+            00020101021226950014br.gov.bcb.pix...
 ```
 
 ## What it exposes
@@ -70,11 +70,10 @@ set it in the client configuration below, or in `.env` (see `.env.example`).
 >   error messages are passed through. A field-name difference would therefore show up as a clear
 >   error, not a crash. If you find one, an issue is very welcome.
 
-### Claude Desktop
+### MCP client configuration
 
-Add this to `claude_desktop_config.json` (macOS:
-`~/Library/Application Support/Claude/claude_desktop_config.json`). A copy is in
-[`claude_desktop_config.example.json`](claude_desktop_config.example.json).
+Point your MCP client at the stdio server (`woovi-mcp`) with the environment below. A copy of
+the configuration is in [`mcp_client_config.example.json`](mcp_client_config.example.json).
 
 ```json
 {
@@ -90,12 +89,7 @@ Add this to `claude_desktop_config.json` (macOS:
 }
 ```
 
-### Claude Code
-
-```bash
-claude mcp add woovi --env WOOVI_APP_ID=your-sandbox-app-id -- /absolute/path/to/.venv/bin/woovi-mcp
-claude mcp add woovi-demo -- /absolute/path/to/.venv/bin/woovi-mcp --demo   # no account needed
-```
+For a demo without an account, use `woovi-mcp --demo` as the command.
 
 ### HTTP mode (webhooks and real-time events)
 
@@ -131,7 +125,7 @@ A missing or wrong variable stops the server at startup with a message naming th
 
 ```mermaid
 flowchart LR
-    subgraph Client["AI assistant (Claude Desktop / Code)"]
+    subgraph Client["AI assistant (MCP client)"]
         LLM[Model]
     end
     subgraph Server["woovi-mcp-server"]

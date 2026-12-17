@@ -1,6 +1,6 @@
 """Entry point.
 
-woovi-mcp                      # stdio (Claude Desktop, Claude Code, Cursor...)
+woovi-mcp                      # stdio (Cursor, Windsurf, or any MCP client)
 woovi-mcp --http --port 8000   # Streamable HTTP at /mcp, plus /webhooks/woovi, /events, /health
 """
 
